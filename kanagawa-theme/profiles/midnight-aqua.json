@@ -1,0 +1,134 @@
+{
+    "id":  "midnight-aqua",
+    "name":  "Midnight Aqua",
+    "description":  "Moonlit Lighthouse — deep sapphire \u0026 luminous aqua",
+    "builtIn":  true,
+    "preserveWallpaper":  false,
+    "preserveAvatars":  true,
+    "updatedAt":  "2026-12-10T08:21:14.248Z",
+    "config":  {
+                   "schemaVersion":  2,
+                   "activeProfile":  "midnight-aqua",
+                   "preset":  "midnight-aqua",
+                   "wallpaper":  "wallpaper:preset-midnight-aqua-zmjd7o.webp",
+                   "wallpaperLight":  "SAME",
+                   "wallpaperPosition":  "center center",
+                   "wallpaperPositionLight":  "SAME",
+                   "wallpaperFit":  "cover",
+                   "wallpaperEffects":  {
+                                            "blur":  0,
+                                            "brightness":  92,
+                                            "contrast":  104,
+                                            "saturate":  105,
+                                            "opacity":  100,
+                                            "scale":  100,
+                                            "scrimOpacity":  50,
+                                            "scrimStyle":  "vignette"
+                                        },
+                   "surfaces":  {
+                                    "sidebarOpacity":  60,
+                                    "panelOpacity":  34,
+                                    "chatOpacity":  64,
+                                    "userBubbleOpacity":  58,
+                                    "composerOpacity":  52,
+                                    "codeOpacity":  76,
+                                    "editorOpacity":  68,
+                                    "overlayOpacity":  95,
+                                    "titlebarOpacity":  66,
+                                    "glassBlur":  12,
+                                    "glassSaturate":  135,
+                                    "panelRadius":  14,
+                                    "cardRadius":  12,
+                                    "composerRadius":  16,
+                                    "bubbleRadius":  16
+                                },
+                   "avatars":  {
+                                   "userVisible":  false,
+                                   "userSize":  36,
+                                   "userRadius":  18,
+                                   "userRotate":  18,
+                                   "agentVisible":  false,
+                                   "agentSize":  36,
+                                   "agentRadius":  18,
+                                   "agentRotate":  -18
+                               },
+                   "composer":  {
+                                    "rimStart":  "#4CE8E0",
+                                    "rimMid":  "#DDF4FF",
+                                    "rimEnd":  "#FFD166",
+                                    "innerStart":  "#122B4F",
+                                    "innerMid":  "#0B172E",
+                                    "innerEnd":  "#242A36",
+                                    "userBubbleStart":  "#14345E",
+                                    "userBubbleEnd":  "#0E2546",
+                                    "userBubbleBorder":  "#4CE8E0"
+                                },
+                   "typography":  {
+                                      "uiFont":  "",
+                                      "monoFont":  "",
+                                      "chatFontSize":  0,
+                                      "codeFontSize":  0,
+                                      "lineHeight":  1.62
+                                  },
+                   "userAvatar":  "NONE",
+                   "agentAvatar":  {
+                                       "image":  "NONE",
+                                       "bgStops":  [
+                                                       "#E6F7F5",
+                                                       "#CBECE8",
+                                                       "#B4DFDA"
+                                                   ],
+                                       "iconStops":  [
+                                                         "#1E7898",
+                                                         "#185978",
+                                                         "#0B354D"
+                                                     ]
+                                   },
+                   "dark":  {
+                                "chromeBg":  "#081224",
+                                "chromeFg":  "#E6F2FA",
+                                "primary":  "#4CE8E0",
+                                "accentBlue":  "#4FA8FF",
+                                "accentAqua":  "#38D9D0",
+                                "accentGreen":  "#73DACA",
+                                "accentPink":  "#F7768E",
+                                "accentViolet":  "#9D7CD8",
+                                "accentOrange":  "#FFD166",
+                                "text":  "#E6F2FA",
+                                "textMuted":  "#A3BDD4",
+                                "textSubtle":  "#6E8AA6",
+                                "surfaceBase":  "#0C1A33",
+                                "sidebarBase":  "#081224",
+                                "overlayBase":  "#0A172D",
+                                "scrimBase":  "#050D1C",
+                                "selection":  "#163B6B"
+                            },
+                   "light":  {
+                                 "chromeBg":  "#DCECEF",
+                                 "chromeFg":  "#243746",
+                                 "primary":  "#1C6B78",
+                                 "text":  "#243746",
+                                 "textMuted":  "#516978",
+                                 "paper0":  "#C5DDE2",
+                                 "paper1":  "#D1E5E9",
+                                 "paper2":  "#DCECEF",
+                                 "paper3":  "#EDF6F8",
+                                 "surfaceBase":  "#F3FAFB",
+                                 "sidebarBase":  "#E3F0F3",
+                                 "overlayBase":  "#EDF6F8",
+                                 "scrimBase":  "#EDF6F8"
+                             },
+                   "loading":  {
+                                   "title":  "Antigravity",
+                                   "subtitle":  "Ready for Midnight Aqua...",
+                                   "style":  "kanagawa-wave",
+                                   "showEmblem":  true,
+                                   "showProgress":  true
+                               },
+                   "studio":  {
+                                  "showTriggerPill":  true,
+                                  "pillPosition":  "bottom-right",
+                                  "language":  "vi"
+                              }
+               }
+}

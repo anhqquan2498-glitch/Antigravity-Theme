@@ -1,0 +1,29 @@
+# OS & Editors
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# User-dropped custom image assets (keep folder tracked)
+kanagawa-theme/assets/*
+!kanagawa-theme/assets/.gitkeep
+!kanagawa-theme/assets/library/
+kanagawa-theme/assets/library/*
+!kanagawa-theme/assets/wallpapers/
+!kanagawa-theme/assets/avatars/
+kanagawa-theme/repo-link.json
+kanagawa-theme/.live-watch.json
+kanagawa-theme/.ide-live-watch.json
+
+# Installer & temp artifacts
+*.pixel-backup
+*.pixel-new
+*.tmp
+*.bak

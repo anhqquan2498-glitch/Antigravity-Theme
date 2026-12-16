@@ -1,0 +1,134 @@
+{
+    "id":  "sakura-dusk",
+    "name":  "Sakura Dusk",
+    "description":  "Seaside Sakura Dusk — twilight plum \u0026 coral petals",
+    "builtIn":  true,
+    "preserveWallpaper":  false,
+    "preserveAvatars":  true,
+    "updatedAt":  "2026-12-10T08:21:14.248Z",
+    "config":  {
+                   "schemaVersion":  2,
+                   "activeProfile":  "sakura-dusk",
+                   "preset":  "sakura-dusk",
+                   "wallpaper":  "wallpaper:preset-sakura-dusk-8gd2gy.webp",
+                   "wallpaperLight":  "SAME",
+                   "wallpaperPosition":  "center center",
+                   "wallpaperPositionLight":  "SAME",
+                   "wallpaperFit":  "cover",
+                   "wallpaperEffects":  {
+                                            "blur":  0,
+                                            "brightness":  90,
+                                            "contrast":  104,
+                                            "saturate":  106,
+                                            "opacity":  100,
+                                            "scale":  100,
+                                            "scrimOpacity":  52,
+                                            "scrimStyle":  "vignette"
+                                        },
+                   "surfaces":  {
+                                    "sidebarOpacity":  62,
+                                    "panelOpacity":  36,
+                                    "chatOpacity":  66,
+                                    "userBubbleOpacity":  60,
+                                    "composerOpacity":  54,
+                                    "codeOpacity":  76,
+                                    "editorOpacity":  68,
+                                    "overlayOpacity":  95,
+                                    "titlebarOpacity":  68,
+                                    "glassBlur":  12,
+                                    "glassSaturate":  135,
+                                    "panelRadius":  14,
+                                    "cardRadius":  12,
+                                    "composerRadius":  16,
+                                    "bubbleRadius":  16
+                                },
+                   "avatars":  {
+                                   "userVisible":  false,
+                                   "userSize":  36,
+                                   "userRadius":  18,
+                                   "userRotate":  18,
+                                   "agentVisible":  false,
+                                   "agentSize":  36,
+                                   "agentRadius":  18,
+                                   "agentRotate":  -18
+                               },
+                   "composer":  {
+                                    "rimStart":  "#F5A9C4",
+                                    "rimMid":  "#FCEAF1",
+                                    "rimEnd":  "#B89CE8",
+                                    "innerStart":  "#332245",
+                                    "innerMid":  "#1E162C",
+                                    "innerEnd":  "#382334",
+                                    "userBubbleStart":  "#3C2650",
+                                    "userBubbleEnd":  "#2B1B3B",
+                                    "userBubbleBorder":  "#F5A9C4"
+                                },
+                   "typography":  {
+                                      "uiFont":  "",
+                                      "monoFont":  "",
+                                      "chatFontSize":  0,
+                                      "codeFontSize":  0,
+                                      "lineHeight":  1.62
+                                  },
+                   "userAvatar":  "NONE",
+                   "agentAvatar":  {
+                                       "image":  "NONE",
+                                       "bgStops":  [
+                                                       "#FCECF2",
+                                                       "#F7D9E4",
+                                                       "#ECC3D3"
+                                                   ],
+                                       "iconStops":  [
+                                                         "#957FB8",
+                                                         "#7E5A88",
+                                                         "#4A2E56"
+                                                     ]
+                                   },
+                   "dark":  {
+                                "chromeBg":  "#181224",
+                                "chromeFg":  "#F5ECF2",
+                                "primary":  "#F5A9C4",
+                                "accentBlue":  "#9BB5F0",
+                                "accentAqua":  "#8CCFC8",
+                                "accentGreen":  "#A2CF96",
+                                "accentPink":  "#F5A9C4",
+                                "accentViolet":  "#B89CE8",
+                                "accentOrange":  "#F7A88C",
+                                "text":  "#F5ECF2",
+                                "textMuted":  "#CBBCCF",
+                                "textSubtle":  "#90819B",
+                                "surfaceBase":  "#211830",
+                                "sidebarBase":  "#181224",
+                                "overlayBase":  "#1D152B",
+                                "scrimBase":  "#120D1C",
+                                "selection":  "#462C59"
+                            },
+                   "light":  {
+                                 "chromeBg":  "#F3E4EA",
+                                 "chromeFg":  "#3E3442",
+                                 "primary":  "#7D486D",
+                                 "text":  "#3E3442",
+                                 "textMuted":  "#6F5F6D",
+                                 "paper0":  "#E4CED7",
+                                 "paper1":  "#ECD9E1",
+                                 "paper2":  "#F3E4EA",
+                                 "paper3":  "#FAF0F4",
+                                 "surfaceBase":  "#FCF5F8",
+                                 "sidebarBase":  "#F4E7EC",
+                                 "overlayBase":  "#FAF0F4",
+                                 "scrimBase":  "#FAF0F4"
+                             },
+                   "loading":  {
+                                   "title":  "Antigravity",
+                                   "subtitle":  "Ready for Sakura Dusk...",
+                                   "style":  "kanagawa-wave",
+                                   "showEmblem":  true,
+                                   "showProgress":  true
+                               },
+                   "studio":  {
+                                  "showTriggerPill":  true,
+                                  "pillPosition":  "bottom-right",
+                                  "language":  "vi"
+                              }
+               }
+}
