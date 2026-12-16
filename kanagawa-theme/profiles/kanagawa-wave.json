@@ -43,11 +43,11 @@
       "bubbleRadius": 16
     },
     "avatars": {
-      "userVisible": true,
+      "userVisible": false,
       "userSize": 36,
       "userRadius": 18,
       "userRotate": 18,
-      "agentVisible": true,
+      "agentVisible": false,
       "agentSize": 36,
       "agentRadius": 18,
       "agentRotate": -18

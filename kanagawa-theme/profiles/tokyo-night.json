@@ -1,7 +1,7 @@
 {
     "id":  "tokyo-night",
     "name":  "Tokyo Night",
-    "description":  "Tokyo Neon 4K — midnight indigo \u0026 electric cyan",
+    "description":  "Tokyo Neon 4K â€” midnight indigo \u0026 electric cyan",
     "builtIn":  true,
     "preserveWallpaper":  false,
     "preserveAvatars":  true,
@@ -10,7 +10,7 @@
                    "schemaVersion":  2,
                    "activeProfile":  "tokyo-night",
                    "preset":  "tokyo-night",
-                   "wallpaper":  "wallpaper:wp6570018-tokyo-4k-772b162d7095.jpg",
+                   "wallpaper":  "wallpaper:wp6570018-tokyo-4k-772b162d7095.webp",
                    "wallpaperLight":  "SAME",
                    "wallpaperPosition":  "center center",
                    "wallpaperPositionLight":  "SAME",

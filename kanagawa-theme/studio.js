@@ -10,7 +10,7 @@
   if (document.getElementById(HOST_ID) || window.__knStudio) return "already-present";
 
   const AUTOSAVE_STORAGE_KEY = "kn-studio-autosave";
-  const MAX_DROP_FILE_BYTES = 15 * 1024 * 1024;
+  const MAX_DROP_FILE_BYTES = 25 * 1024 * 1024;
   const MAX_DATA_URL_CHARS = 22 * 1024 * 1024;
   const ALLOWED_IMAGE_EXT_RE = /\.(png|jpe?g|webp|avif|gif|bmp|svg|ico)$/i;
 
@@ -436,6 +436,8 @@
     return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
 
+  let lastLiveStyleCss = "";
+
   function clearLiveDomOverrides() {
     const docEl = document.documentElement;
     const rs = docEl.style;
@@ -459,6 +461,7 @@
     try {
       document.querySelectorAll('[data-kn-chat-col="1"]').forEach((el) => el.removeAttribute("data-kn-chat-col"));
     } catch {}
+    lastLiveStyleCss = "";
     const legacySt = document.getElementById("kn-studio-live-style");
     if (legacySt) legacySt.remove();
   }
@@ -490,12 +493,12 @@
     rs.setProperty("--kn-wp-pos", wpPos);
     rs.setProperty("--kn-wp-pos-light", wpPosLight);
     rs.setProperty("--kn-wp-size", wpFit);
-    rs.setProperty(
-      "--kn-wp-filter",
-      wpBlur === 0 && wpBright === 100 && wpContrast === 100 && wpSat === 100
-        ? "none"
-        : `blur(${wpBlur}px) brightness(${wpBright}%) contrast(${wpContrast}%) saturate(${wpSat}%)`
-    );
+    const wpFilterParts = [];
+    if (wpBlur > 0) wpFilterParts.push(`blur(${wpBlur}px)`);
+    if (wpBright !== 100) wpFilterParts.push(`brightness(${wpBright}%)`);
+    if (wpContrast !== 100) wpFilterParts.push(`contrast(${wpContrast}%)`);
+    if (wpSat !== 100) wpFilterParts.push(`saturate(${wpSat}%)`);
+    rs.setProperty("--kn-wp-filter", wpFilterParts.length > 0 ? wpFilterParts.join(" ") : "none");
     rs.setProperty("--kn-wp-opacity", wpOpacity);
     rs.setProperty("--kn-wp-scale", wpScale);
     rs.setProperty("--kn-wp-transform", Math.abs(Number(wpScale) - 1) < 0.001 ? "none" : `scale(${wpScale})`);
@@ -551,15 +554,30 @@
     rs.setProperty("--kn-line-height", lineHeightVal);
 
     const docEl = document.documentElement;
+    const savedCfg = state.config || {};
+    const savedTypo = savedCfg.typography || {};
+    const savedSf = savedCfg.surfaces || {};
+    const setOptFlag = (camelKey, attrName, active, wasSavedActive) => {
+      if (active) {
+        if (docEl.dataset) docEl.dataset[camelKey] = "1";
+        if (typeof docEl.setAttribute === "function") docEl.setAttribute(attrName, "1");
+      } else if (wasSavedActive) {
+        if (docEl.dataset) docEl.dataset[camelKey] = "0";
+        if (typeof docEl.setAttribute === "function") docEl.setAttribute(attrName, "0");
+      } else {
+        if (docEl.dataset) delete docEl.dataset[camelKey];
+        if (typeof docEl.removeAttribute === "function") docEl.removeAttribute(attrName);
+      }
+    };
     const setDataFlag = (camelKey, attrName, active) => {
       const val = active ? "1" : "0";
       if (docEl.dataset) docEl.dataset[camelKey] = val;
       if (typeof docEl.setAttribute === "function") docEl.setAttribute(attrName, val);
     };
-    setDataFlag("knUiFont", "data-kn-ui-font", Boolean(uiFont));
-    setDataFlag("knMonoFont", "data-kn-mono-font", Boolean(monoFont));
-    setDataFlag("knChatSize", "data-kn-chat-size", chatFontSize > 0);
-    setDataFlag("knCodeSize", "data-kn-code-size", codeFontSize > 0);
+    setOptFlag("knUiFont", "data-kn-ui-font", Boolean(uiFont), Boolean(sanitizeCssFont(savedTypo.uiFont)));
+    setOptFlag("knMonoFont", "data-kn-mono-font", Boolean(monoFont), Boolean(sanitizeCssFont(savedTypo.monoFont)));
+    setOptFlag("knChatSize", "data-kn-chat-size", chatFontSize > 0, clamp(savedTypo.chatFontSize, 0, 26, 0) > 0);
+    setOptFlag("knCodeSize", "data-kn-code-size", codeFontSize > 0, clamp(savedTypo.codeFontSize, 0, 24, 0) > 0);
 
     const auraEnabled = comp.auraEnabled !== false;
     const auraSpeed = clamp(comp.auraSpeed, 0.4, 2.5, 1);
@@ -574,7 +592,7 @@
     rs.setProperty("--kn-aura-work-op", (auraWorkPct / 100).toFixed(2));
     rs.setProperty("--kn-aura-work-halo", ((auraWorkPct / 100) * 0.95).toFixed(2));
     setDataFlag("knAura", "data-kn-aura", auraEnabled);
-    setDataFlag("knChatWidth", "data-kn-chat-width", chatWidthOn);
+    setOptFlag("knChatWidth", "data-kn-chat-width", chatWidthOn, clamp(savedSf.chatMaxWidth, 0, 1600, 0) >= 560);
     if (typeof syncAuraConfig === "function") syncAuraConfig(auraEnabled);
     if (typeof syncChatColumnMarkers === "function") syncChatColumnMarkers(chatWidthOn);
 
@@ -658,7 +676,6 @@
         `body :is(${preBodySel}, code, ${codeBodySel}, kbd, samp, .monaco-editor .view-lines, .monaco-editor .view-line, .monaco-editor .view-line *, .xterm-rows) { font-size: ${codeSizePx} !important; }`
       );
     }
-    liveRules.push(`${chatTextSel} { line-height: ${lineHeightVal} !important; }`);
     if (cfg.agentAvatar && cfg.agentAvatar.image === "SVG_STAR") {
       const starUrl = buildGeminiStarSvgUrl(cfg.agentAvatar.bgStops, cfg.agentAvatar.iconStops);
       liveRules.push(
@@ -666,16 +683,23 @@
         `html body :is([data-testid="agent-response"] div:has(> [data-markdown-root]), [data-testid="agent-response"] div[class~="px-2"][class~="py-1"]:has(> [data-markdown-root]), .agy-agent-bubble-frame)::before { background-image: ${starUrl} !important; }`
       );
     }
+    const nextLiveCss = liveRules.join("\n");
     let liveStyle = document.getElementById("kn-studio-live-style");
+    if (!nextLiveCss) {
+      if (liveStyle) liveStyle.remove();
+      lastLiveStyleCss = "";
+      return;
+    }
     const styleTarget = document.head || document.documentElement;
     if (!liveStyle && styleTarget) {
       liveStyle = document.createElement("style");
       liveStyle.id = "kn-studio-live-style";
       styleTarget.appendChild(liveStyle);
-    } else if (liveStyle && styleTarget) {
-      try { styleTarget.appendChild(liveStyle); } catch {}
     }
-    if (liveStyle) liveStyle.textContent = liveRules.join("\n");
+    if (liveStyle && nextLiveCss !== lastLiveStyleCss) {
+      liveStyle.textContent = nextLiveCss;
+      lastLiveStyleCss = nextLiveCss;
+    }
   }
 
   let saveDebounce = null;
@@ -1691,6 +1715,15 @@
   };
   let pageResizeObserver = null;
   let observedMainEl = null;
+  let pageBoundsRaf = 0;
+
+  function scheduleSyncPageBounds() {
+    if (pageBoundsRaf) return;
+    pageBoundsRaf = requestAnimationFrame(() => {
+      pageBoundsRaf = 0;
+      syncPageBounds();
+    });
+  }
 
   function findMainPageContainer() {
     const el = document.querySelector('[data-main-content-body]');
@@ -1721,7 +1754,7 @@
     panel.style.bottom = "auto";
     if (typeof ResizeObserver === "function") {
       if (!pageResizeObserver) {
-        pageResizeObserver = new ResizeObserver(() => syncPageBounds());
+        pageResizeObserver = new ResizeObserver(scheduleSyncPageBounds);
       }
       if (observedMainEl !== mainEl) {
         if (observedMainEl) {
@@ -1734,6 +1767,10 @@
   }
 
   function detachPageObserver() {
+    if (pageBoundsRaf) {
+      cancelAnimationFrame(pageBoundsRaf);
+      pageBoundsRaf = 0;
+    }
     if (pageResizeObserver) {
       pageResizeObserver.disconnect();
       pageResizeObserver = null;
@@ -1743,7 +1780,7 @@
 
   const onWindowResize = () => {
     if (!panel.classList.contains("open")) return;
-    if (panel.classList.contains("page-mode")) syncPageBounds();
+    if (panel.classList.contains("page-mode")) scheduleSyncPageBounds();
     else if (savedPos) applyPos(savedPos.left, savedPos.top);
   };
 
@@ -1846,6 +1883,8 @@
   }
 
   function ensureSidebarStudioButton() {
+    const existingBtn = document.getElementById(SIDEBAR_BTN_ID);
+    if (existingBtn && existingBtn.isConnected) return true;
     const anchor = findNewConversationAnchor();
     if (!anchor) return false;
     let insertAfter = anchor;
@@ -1858,9 +1897,7 @@
         }
       }
     } catch {}
-    let btn = document.getElementById(SIDEBAR_BTN_ID);
-    if (btn && insertAfter.nextElementSibling === btn) return true;
-    if (!btn) btn = createSidebarStudioButton();
+    const btn = existingBtn || createSidebarStudioButton();
     try {
       insertAfter.insertAdjacentElement("afterend", btn);
       return true;
@@ -2115,6 +2152,26 @@
   }
 
   async function pickNativeImage(target) {
+    if (typeof document.createElement === "function" && typeof FileReader === "function") {
+      try {
+        const inp = document.createElement("input");
+        inp.type = "file";
+        inp.accept = "image/png,image/jpeg,image/webp,image/avif,image/gif,image/bmp,image/svg+xml,image/*";
+        inp.style.display = "none";
+        const cleanup = () => {
+          try { inp.remove(); } catch {}
+        };
+        inp.addEventListener("change", () => {
+          const file = inp.files && inp.files[0];
+          cleanup();
+          if (file) void uploadDroppedFile(file, target);
+        }, { once: true });
+        inp.addEventListener("cancel", cleanup, { once: true });
+        shadow.appendChild(inp);
+        inp.click();
+        return;
+      } catch {}
+    }
     if (pickingImage) return;
     pickingImage = true;
     try {
@@ -2220,7 +2277,7 @@
       return;
     }
     if (file.size > MAX_DROP_FILE_BYTES) {
-      setStatus(t("Ảnh vượt quá giới hạn 15 MB (", "Image exceeds 15 MB limit (") + (file.size / (1024 * 1024)).toFixed(1) + " MB)", "err");
+      setStatus(t("Ảnh vượt quá giới hạn 25 MB (", "Image exceeds 25 MB limit (") + (file.size / (1024 * 1024)).toFixed(1) + " MB)", "err");
       return;
     }
 
@@ -2658,37 +2715,47 @@
     return null;
   }
 
-  function buildAdaptiveGlassTuning(palInfo, currentEffects) {
+  function buildAdaptiveGlassTuning(palInfo, currentEffects, currentSurfaces) {
     const ls = palInfo ? clamp(palInfo.lightnessScore, 0, 1, 0) : 0;
     const avgSat = palInfo ? clamp(palInfo.avgSat, 0, 100, 32) : 32;
-    const lerpEven = (a, b) => Math.round((a + (b - a) * ls) / 2) * 2;
-    const lerpInt = (a, b) => Math.round(a + (b - a) * ls);
-    const glareSatDrop = (avgSat > 48 && ls > 0.28) ? Math.round(Math.min(18, (avgSat - 45) * 0.28 * ls)) : 0;
+    const isBright = ls >= 0.30;
+    const brightFactor = isBright ? clamp((ls - 0.25) / 0.75, 0, 1, 0) : 0;
+    const lerpEven = (a, b, f) => Math.round((a + (b - a) * f) / 2) * 2;
+    const lerpInt = (a, b, f) => Math.round(a + (b - a) * f);
+    const glareSatDrop = (isBright && avgSat > 46) ? Math.round(Math.min(18, (avgSat - 44) * 0.30 * brightFactor)) : 0;
     const curStyle = String((currentEffects && currentEffects.scrimStyle) || "vignette").trim().toLowerCase();
     const scrimStyle = (curStyle === "none" && ls >= 0.22) ? "vignette" : curStyle;
+    const curBlur = clamp(currentSurfaces && currentSurfaces.glassBlur, 0, 32, 0);
+    const targetBlur = ls >= 0.42
+      ? Math.max(curBlur, clamp(lerpInt(6, 10, (ls - 0.42) / 0.58), 6, 10, 8))
+      : curBlur;
     return {
-      isBright: ls >= 0.32,
+      isBright,
       lightnessScore: ls,
       wallpaperEffects: {
-        scrimOpacity: clamp(lerpEven(38, 78), 28, 84, 48),
-        brightness: clamp(lerpInt(98, 74), 68, 102, 92),
-        contrast: clamp(lerpInt(104, 101), 96, 108, 103),
-        saturate: clamp(104 - glareSatDrop, 82, 110, 102),
+        scrimOpacity: isBright
+          ? clamp(lerpEven(48, 78, brightFactor), 42, 84, 58)
+          : clamp(lerpEven(36, 46, ls / 0.30), 32, 50, 40),
+        brightness: isBright ? clamp(lerpInt(94, 74, brightFactor), 68, 96, 86) : 100,
+        contrast: 100,
+        saturate: isBright ? clamp(100 - glareSatDrop, 82, 100, 96) : 100,
         scrimStyle,
       },
       surfaces: {
-        sidebarOpacity: clamp(lerpEven(58, 80), 46, 86, 64),
-        panelOpacity: clamp(lerpEven(34, 64), 26, 72, 42),
-        chatOpacity: clamp(lerpEven(62, 84), 52, 88, 68),
-        userBubbleOpacity: clamp(lerpEven(56, 76), 48, 82, 62),
-        composerOpacity: clamp(lerpEven(50, 74), 42, 80, 56),
-        codeOpacity: clamp(lerpEven(74, 88), 68, 92, 78),
-        titlebarOpacity: clamp(lerpEven(66, 82), 56, 88, 72),
-        glassBlur: clamp(lerpInt(10, 18), 8, 22, 12),
-        glassSaturate: clamp(Math.round((135 - ls * 20) / 5) * 5, 105, 145, 130),
+        sidebarOpacity: isBright ? clamp(lerpEven(64, 82, brightFactor), 58, 86, 70) : 60,
+        panelOpacity: isBright ? clamp(lerpEven(42, 66, brightFactor), 36, 72, 50) : 36,
+        chatOpacity: isBright ? clamp(lerpEven(68, 86, brightFactor), 62, 88, 74) : 64,
+        userBubbleOpacity: isBright ? clamp(lerpEven(62, 78, brightFactor), 56, 82, 68) : 58,
+        composerOpacity: isBright ? clamp(lerpEven(54, 76, brightFactor), 48, 80, 62) : 48,
+        codeOpacity: isBright ? clamp(lerpEven(76, 88, brightFactor), 72, 92, 80) : 74,
+        titlebarOpacity: isBright ? clamp(lerpEven(70, 84, brightFactor), 64, 88, 76) : 68,
+        glassBlur: targetBlur,
+        glassSaturate: isBright ? clamp(Math.round((125 - brightFactor * 15) / 5) * 5, 105, 130, 120) : 130,
       },
     };
   }
+
+  let autoAdaptSeq = 0;
 
   function shouldAutoAdaptWallpaper(d) {
     const st = (d && d.studio) || {};
@@ -2700,18 +2767,19 @@
     if (res.paletteApplied && res.glassApplied) {
       return res.isBright
         ? t(`${prefix} • Nền sáng: đã tự phối màu & làm dịu kính (Phủ tối ${res.scrimOpacity}%, Khung AI ${res.chatOpacity}%)`, `${prefix} • Bright bg: auto-matched colors & dimmed glass (Scrim ${res.scrimOpacity}%, Chat ${res.chatOpacity}%)`)
-        : t(`${prefix} • Đã tự phối màu & cân chỉnh kính mờ dịu mắt!`, `${prefix} • Auto-matched colors & balanced glass!`);
+        : t(`${prefix} • Đã tự phối màu & giữ chế độ mượt cho nền tối!`, `${prefix} • Auto-matched colors & smooth dark mode!`);
     }
     if (res.glassApplied) {
       return res.isBright
         ? t(`${prefix} • Nền sáng: đã làm dịu kính mờ (Phủ tối ${res.scrimOpacity}%, Khung AI ${res.chatOpacity}%)`, `${prefix} • Bright bg: dimmed glass for comfort (Scrim ${res.scrimOpacity}%, Chat ${res.chatOpacity}%)`)
-        : t(`${prefix} • Đã cân chỉnh độ tối kính theo hình nền!`, `${prefix} • Balanced glass darkness to wallpaper!`);
+        : t(`${prefix} • Nền tối: đã cân chỉnh độ rõ mượt mà!`, `${prefix} • Dark bg: balanced smooth clarity!`);
     }
     return t(`${prefix} & tự phối bảng màu!`, `${prefix} & auto-matched palette!`);
   }
 
   async function syncPaletteFromWallpaper(d, targetField, opts = {}) {
     if (!d) return null;
+    const mySeq = ++autoAdaptSeq;
     const isLightTarget = targetField === "wallpaperLight";
     const st = d.studio || {};
     const doPalette = opts.applyPalette !== undefined ? Boolean(opts.applyPalette) : (st.autoPalette !== false);
@@ -2726,10 +2794,10 @@
     const sampleUrl = (opts && typeof opts.dataUrl === "string" && /^data:image\//i.test(opts.dataUrl))
       ? opts.dataUrl
       : await resolveWallpaperDataUrlForSample(wpVal);
-    if (!sampleUrl) return null;
+    if (mySeq !== autoAdaptSeq || !sampleUrl) return null;
 
     const palInfo = await extractWallpaperPalette(sampleUrl);
-    if (!palInfo) return null;
+    if (mySeq !== autoAdaptSeq || !palInfo) return null;
 
     if (doPalette) {
       const pals = buildHarmonizedPalettes(palInfo);
@@ -2747,7 +2815,7 @@
 
     let glassMeta = null;
     if (doGlass) {
-      glassMeta = buildAdaptiveGlassTuning(palInfo, d.wallpaperEffects);
+      glassMeta = buildAdaptiveGlassTuning(palInfo, d.wallpaperEffects, d.surfaces);
       d.wallpaperEffects = { ...d.wallpaperEffects, ...glassMeta.wallpaperEffects };
       d.surfaces = { ...d.surfaces, ...glassMeta.surfaces };
     }
@@ -2761,7 +2829,7 @@
     return {
       paletteApplied: doPalette,
       glassApplied: doGlass,
-      isBright: Boolean(glassMeta ? glassMeta.isBright : (palInfo.lightnessScore >= 0.32)),
+      isBright: Boolean(glassMeta ? glassMeta.isBright : (palInfo.lightnessScore >= 0.30)),
       scrimOpacity: glassMeta ? glassMeta.wallpaperEffects.scrimOpacity : d.wallpaperEffects.scrimOpacity,
       chatOpacity: glassMeta ? glassMeta.surfaces.chatOpacity : d.surfaces.chatOpacity,
       glassBlur: glassMeta ? glassMeta.surfaces.glassBlur : d.surfaces.glassBlur,
@@ -3188,7 +3256,7 @@
 
     const dropzone = el("div", {
       class: "dropzone",
-      text: t("📂 Kéo thả ảnh (.png, .jpg, .webp, .avif, .gif) ≤15MB vào đây hoặc bấm để chọn", "📂 Drag & drop image (.png, .jpg, .webp, .avif, .gif) ≤15MB or click to browse"),
+      text: t("📂 Kéo thả ảnh (.png, .jpg, .webp, .avif, .gif) ≤25MB vào đây hoặc bấm để chọn", "📂 Drag & drop image (.png, .jpg, .webp, .avif, .gif) ≤25MB or click to browse"),
       onClick: () => pickNativeImage(targetField),
     });
     dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
@@ -4942,6 +5010,7 @@
   }
 
   let chatWidthLive = false;
+  const checkedChatCols = new WeakSet();
 
   function syncChatColumnMarkers(forceEnabled) {
     if (typeof forceEnabled === "boolean") chatWidthLive = forceEnabled;
@@ -4957,13 +5026,16 @@
     for (const seed of seeds) {
       let cur = seed;
       for (let depth = 0; depth < 6 && cur && cur !== mainBody; depth++) {
-        if (cur.nodeType === 1 && !cur.hasAttribute("data-kn-chat-col")) {
-          try {
-            const mw = parseFloat(getComputedStyle(cur).maxWidth);
-            if (Number.isFinite(mw) && mw >= 480 && mw <= 1150) {
-              cur.setAttribute("data-kn-chat-col", "1");
-            }
-          } catch {}
+        if (cur.nodeType === 1 && !checkedChatCols.has(cur)) {
+          checkedChatCols.add(cur);
+          if (!cur.hasAttribute("data-kn-chat-col")) {
+            try {
+              const mw = parseFloat(getComputedStyle(cur).maxWidth);
+              if (Number.isFinite(mw) && mw >= 480 && mw <= 1150) {
+                cur.setAttribute("data-kn-chat-col", "1");
+              }
+            } catch {}
+          }
         }
         cur = cur.parentElement;
       }
@@ -4991,7 +5063,7 @@
   }
 
   function scheduleAuraScan(delay = 120) {
-    if (!auraEnabledLive) return;
+    if (!auraEnabledLive && !chatWidthLive) return;
     if (auraScanTimer) clearTimeout(auraScanTimer);
     auraScanTimer = setTimeout(() => {
       auraScanTimer = 0;
@@ -5043,14 +5115,20 @@
     }
   };
 
-  const onAuraClick = () => {
-    if (auraEntries.size === 0) {
-      scheduleAuraScan(80);
+  const onAuraClick = (e) => {
+    if (!auraEnabledLive && !chatWidthLive) return;
+    const tNode = e && e.target;
+    if (tNode && tNode.nodeType === 1 && tNode.closest && tNode.closest('[data-testid="conversation-list-sidebar"], div[role="navigation"][aria-label="Sidebar"]')) {
+      scheduleAuraScan(260);
+      return;
+    }
+    if (auraEnabledLive && auraEntries.size === 0) {
+      scheduleAuraScan(120);
       return;
     }
     for (const composer of auraEntries.keys()) {
       if (!composer.isConnected) {
-        scheduleAuraScan(80);
+        scheduleAuraScan(120);
         return;
       }
     }
@@ -5104,11 +5182,8 @@
         }
       }
       if (needsScan) scanComposersForAura();
-      else {
-        scheduleAuraStateSync();
-        if (chatWidthLive) syncChatColumnMarkers();
-      }
-    }, 1500);
+      else if (chatWidthLive) syncChatColumnMarkers();
+    }, 2500);
   }
 
   function stopComposerAura() {

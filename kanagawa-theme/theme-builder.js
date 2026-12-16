@@ -394,11 +394,11 @@ function defaultConfig() {
       chatMaxWidth: 0,
     },
     avatars: {
-      userVisible: true,
+      userVisible: false,
       userSize: 36,
       userRadius: 18,
       userRotate: 18,
-      agentVisible: true,
+      agentVisible: false,
       agentSize: 36,
       agentRadius: 18,
       agentRotate: -18,
@@ -1050,9 +1050,12 @@ function buildSurfaceOverrideBlock(cfg) {
   const codeFontSizeVar = rawCodeFontSize > 0 ? `${clamp(rawCodeFontSize, 9, 24, 13)}px` : "none";
   const lineHeight = clamp(typo.lineHeight, 1.15, 2.2, 1.62).toFixed(2);
 
-  const filterExpr = (wpBlur === 0 && wpBright === 100 && wpContrast === 100 && wpSat === 100)
-    ? "none"
-    : `blur(${wpBlur}px) brightness(${wpBright}%) contrast(${wpContrast}%) saturate(${wpSat}%)`;
+  const filterParts = [];
+  if (wpBlur > 0) filterParts.push(`blur(${wpBlur}px)`);
+  if (wpBright !== 100) filterParts.push(`brightness(${wpBright}%)`);
+  if (wpContrast !== 100) filterParts.push(`contrast(${wpContrast}%)`);
+  if (wpSat !== 100) filterParts.push(`saturate(${wpSat}%)`);
+  const filterExpr = filterParts.length > 0 ? filterParts.join(" ") : "none";
   const wpTransform = Math.abs(Number(wpScale) - 1) < 0.001 ? "none" : `scale(${wpScale})`;
   const darkScrimBg = buildScrimGradient("var(--kn-d-scrim-rgb)", false, scrimStyle);
   const lightScrimBg = buildScrimGradient("var(--kn-l-scrim-rgb)", true, scrimStyle);
@@ -1127,7 +1130,7 @@ html:not([data-kn-mono-font="0"]) body :is(
 }`);
   }
   if (chatMaxWVar !== "none") {
-    staticTypographyRules.push(`html:not([data-kn-chat-width="0"]) [data-main-content-body] :is([class*="max-w-"], [data-kn-chat-col="1"]):has(:is([data-testid="agent-response"], [data-testid="user-input-step"], [data-step-list], .surface-composer, [data-kn-composer-aura="1"])):not(:where([role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [data-mention-menu], #typeahead-menu, [id="kn-studio-host"], [id="kn-studio-host"] *)) {
+    staticTypographyRules.push(`html:not([data-kn-chat-width="0"]) [data-main-content-body] [data-kn-chat-col="1"] {
   max-width: min(var(--kn-chat-max-w), calc(100% - 24px)) !important;
 }`);
   }
